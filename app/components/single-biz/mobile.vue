@@ -1,12 +1,94 @@
 <script setup>
+const { showToast } = useToast()
+const router = useRouter()
+
 const bottomSheet = ref(false);
 const actionsBottomSheet = ref(false)
+const isFollowing = ref(false)
+const isSaved = ref(false)
+const rating = ref(0)
+const selectedChips = ref([])
+const reviewText = ref('')
+
+const goBack = () => {
+  if (import.meta.client && window.history.length > 1) {
+    router.back()
+  } else {
+    navigateTo('/')
+  }
+}
+
+const toggleFollow = () => {
+  isFollowing.value = !isFollowing.value
+  showToast(isFollowing.value ? 'این کسب‌وکار را دنبال می‌کنید' : 'دنبال‌کردن لغو شد')
+}
+
+const routeToMap = () => {
+  if (import.meta.client) {
+    window.open('https://www.google.com/maps/search/?api=1&query=Tehran+Niavaran+Blackburn+Cafe', '_blank')
+  }
+}
+
+const callBusiness = () => {
+  if (import.meta.client) window.location.href = 'tel:+982122889900'
+}
+
+const openWebsite = () => {
+  if (import.meta.client) window.open('https://blackburncafe.com', '_blank')
+}
+
+const openMenu = () => {
+  showToast('منوی دیجیتال این کسب‌وکار به‌زودی اضافه می‌شود')
+}
+
+const toggleChip = (chip) => {
+  if (selectedChips.value.includes(chip)) {
+    selectedChips.value = selectedChips.value.filter(item => item !== chip)
+  } else {
+    selectedChips.value.push(chip)
+  }
+}
+
+const toggleSave = () => {
+  isSaved.value = !isSaved.value
+  showToast(isSaved.value ? 'کسب‌وکار ذخیره شد' : 'از ذخیره‌ها حذف شد')
+}
+
+const shareBusiness = async () => {
+  const url = window.location.href
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'کافه رستوران بلک‌برن', url })
+      return
+    }
+    await navigator.clipboard.writeText(url)
+    showToast('لینک کسب‌وکار کپی شد')
+  } catch {
+    showToast('اشتراک‌گذاری انجام نشد', 'error')
+  }
+}
+
+const publishReview = () => {
+  if (!rating.value) {
+    showToast('لطفاً ابتدا امتیاز دهید', 'error')
+    return
+  }
+  if (reviewText.value.trim().length < 10) {
+    showToast('متن تجربه باید حداقل ۱۰ کاراکتر باشد', 'error')
+    return
+  }
+  showToast('تجربه شما با موفقیت ثبت شد')
+  bottomSheet.value = false
+  rating.value = 0
+  selectedChips.value = []
+  reviewText.value = ''
+}
 </script>
 <template>
     <!-- Mobile App Bar (PWA Style) -->
     <nav class="fixed top-0 left-0 w-full z-50 transition-all bg-transparent bg-gradient-to-b from-black/50 to-transparent text-white">
         <div class="flex items-center justify-between px-4 h-14">
-            <button class="p-2 rounded-full backdrop-blur-sm bg-black/20 flex items-center justify-center">
+            <button @click="goBack" class="p-2 rounded-full backdrop-blur-sm bg-black/20 flex items-center justify-center">
                 <span class="material-symbols-outlined fill-white text-[24px]">
                     <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px">
                         <path d="M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z" />
@@ -14,7 +96,7 @@ const actionsBottomSheet = ref(false)
                 </span>
             </button>
             <div class="flex items-center gap-3">
-                <button class="p-2 rounded-full backdrop-blur-sm bg-black/20  flex items-center justify-center">
+                <button @click="navigateTo('/explore')" class="p-2 rounded-full backdrop-blur-sm bg-black/20  flex items-center justify-center">
                     <span class="material-symbols-outlined fill-white text-[20px]">
                         <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px">
                             <path
@@ -22,7 +104,7 @@ const actionsBottomSheet = ref(false)
                         </svg>
                     </span>
                 </button>
-                <button class="p-2 rounded-full backdrop-blur-sm bg-black/20 flex items-center justify-center">
+                <button @click="shareBusiness" class="p-2 rounded-full backdrop-blur-sm bg-black/20 flex items-center justify-center">
                     <span class="material-symbols-outlined fill-white text-[20px]">
                         <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px">
                             <path
@@ -107,18 +189,21 @@ const actionsBottomSheet = ref(false)
                 </div>
             </div>
             <button
-                class="mt-4 bg-primary hover:bg-blue-800 text-white w-full py-3 rounded-full font-label-md text-sm transition-all shadow-md flex items-center justify-center gap-2">
+                @click="toggleFollow"
+                class="mt-4 w-full py-3 rounded-full font-label-md text-sm transition-all shadow-md flex items-center justify-center gap-2"
+                :class="isFollowing ? 'bg-surface-container text-primary border border-primary' : 'bg-primary hover:bg-blue-800 text-white'">
                 <span class="material-symbols-outlined text-[18px] fill-white">
                     <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 -960 960 960" width="18px">
                         <path
                             d="M444-444H276q-15.3 0-25.65-10.29Q240-464.58 240-479.79t10.35-25.71Q260.7-516 276-516h168v-168q0-15.3 10.29-25.65Q464.58-720 479.79-720t25.71 10.35Q516-699.3 516-684v168h168q15.3 0 25.65 10.29Q720-495.42 720-480.21t-10.35 25.71Q699.3-444 684-444H516v168q0 15.3-10.29 25.65Q495.42-240 480.21-240t-25.71-10.35Q444-260.7 444-276v-168Z" />
                     </svg>
-                </span> دنبال کردن
+                </span> {{ isFollowing ? 'دنبال می‌کنید' : 'دنبال کردن' }}
             </button>
         </div>
         <!-- Action Grid (Horizontal Scroll Pills) -->
         <div class="flex overflow-x-auto hide-scrollbar gap-3 pb-2 -mx-margin-mobile px-margin-mobile snap-x">
             <button
+                @click="routeToMap"
                 class="snap-start flex-shrink-0 flex items-center gap-2 bg-surface-container-lowest border border-border-light text-on-background py-2 px-4 rounded-full shadow-sm">
                 <span class="material-symbols-outlined fill-primary text-[18px]">
                     <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 -960 960 960" width="18px">
@@ -129,6 +214,7 @@ const actionsBottomSheet = ref(false)
                 <span class="font-label-sm font-semibold text-xs">مسیریابی</span>
             </button>
             <button
+                @click="callBusiness"
                 class="snap-start flex-shrink-0 flex items-center gap-2 bg-surface-container-lowest border border-border-light text-on-background py-2 px-4 rounded-full shadow-sm">
                 <span class="material-symbols-outlined fill-primary text-[18px]">
                     <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 -960 960 960" width="18px">
@@ -139,6 +225,7 @@ const actionsBottomSheet = ref(false)
                 <span class="font-label-sm font-semibold text-xs">تماس</span>
             </button>
             <button
+                @click="openWebsite"
                 class="snap-start flex-shrink-0 flex items-center gap-2 bg-surface-container-lowest border border-border-light text-on-background py-2 px-4 rounded-full shadow-sm">
                 <span class="material-symbols-outlined fill-primary text-[18px]">
                     <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 -960 960 960" width="18px">
@@ -149,6 +236,7 @@ const actionsBottomSheet = ref(false)
                 <span class="font-label-sm font-semibold text-xs">وب‌سایت</span>
             </button>
             <button
+                @click="openMenu"
                 class="snap-start flex-shrink-0 flex items-center gap-2 bg-surface-container-lowest border border-border-light text-on-background py-2 px-4 rounded-full shadow-sm">
                 <span class="material-symbols-outlined fill-primary text-[18px]">
                     <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 -960 960 960" width="18px">
@@ -414,60 +502,16 @@ const actionsBottomSheet = ref(false)
             <!-- Star Rating -->
             <div class="flex flex-col items-center gap-3">
                 <p class="text-sm font-semibold text-on-background">امتیاز شما به کافه بلک‌برن</p>
-                <div class="flex gap-2 text-outline-variant">
-
-                    <span
-                        class="material-symbols-outlined text-[40px] cursor-pointer hover:fill-star-rating hover:icon-fill transition-colors">
-                        <svg xmlns="http://www.w3.org/2000/svg" height="40px" viewBox="0 0 24 24" width="40px">
-                            <path d="M0 0h24v24H0V0z" fill="none" />
-                            <path
-                                d="M19.65 9.04l-4.84-.42-1.89-4.45c-.34-.81-1.5-.81-1.84 0L9.19 8.63l-4.83.41c-.88.07-1.24 1.17-.57 1.75l3.67 3.18-1.1 4.72c-.2.86.73 1.54 1.49 1.08l4.15-2.5 4.15 2.51c.76.46 1.69-.22 1.49-1.08l-1.1-4.73 3.67-3.18c.67-.58.32-1.68-.56-1.75zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z" />
-                        </svg>
-                    </span>
-
-                    <span
-                        class="material-symbols-outlined text-[40px] cursor-pointer hover:fill-star-rating hover:icon-fill transition-colors">
-                        <svg xmlns="http://www.w3.org/2000/svg" height="40px" viewBox="0 0 24 24" width="40px">
-                            <path d="M0 0h24v24H0V0z" fill="none" />
-                            <path
-                                d="M19.65 9.04l-4.84-.42-1.89-4.45c-.34-.81-1.5-.81-1.84 0L9.19 8.63l-4.83.41c-.88.07-1.24 1.17-.57 1.75l3.67 3.18-1.1 4.72c-.2.86.73 1.54 1.49 1.08l4.15-2.5 4.15 2.51c.76.46 1.69-.22 1.49-1.08l-1.1-4.73 3.67-3.18c.67-.58.32-1.68-.56-1.75zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z" />
-                        </svg>
-                    </span>
-
-                    <span
-                        class="material-symbols-outlined text-[40px] cursor-pointer hover:fill-star-rating hover:icon-fill transition-colors">
-                        <svg xmlns="http://www.w3.org/2000/svg" height="40px" viewBox="0 0 24 24" width="40px">
-                            <path d="M0 0h24v24H0V0z" fill="none" />
-                            <path
-                                d="M19.65 9.04l-4.84-.42-1.89-4.45c-.34-.81-1.5-.81-1.84 0L9.19 8.63l-4.83.41c-.88.07-1.24 1.17-.57 1.75l3.67 3.18-1.1 4.72c-.2.86.73 1.54 1.49 1.08l4.15-2.5 4.15 2.51c.76.46 1.69-.22 1.49-1.08l-1.1-4.73 3.67-3.18c.67-.58.32-1.68-.56-1.75zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z" />
-                        </svg>
-                    </span>
-
-                    <span
-                        class="material-symbols-outlined text-[40px] cursor-pointer hover:fill-star-rating hover:icon-fill transition-colors">
-                        <svg xmlns="http://www.w3.org/2000/svg" height="40px" viewBox="0 0 24 24" width="40px">
-                            <path d="M0 0h24v24H0V0z" fill="none" />
-                            <path
-                                d="M19.65 9.04l-4.84-.42-1.89-4.45c-.34-.81-1.5-.81-1.84 0L9.19 8.63l-4.83.41c-.88.07-1.24 1.17-.57 1.75l3.67 3.18-1.1 4.72c-.2.86.73 1.54 1.49 1.08l4.15-2.5 4.15 2.51c.76.46 1.69-.22 1.49-1.08l-1.1-4.73 3.67-3.18c.67-.58.32-1.68-.56-1.75zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z" />
-                        </svg>
-                    </span>
-
-                    <span
-                        class="material-symbols-outlined text-[40px] cursor-pointer hover:fill-star-rating hover:icon-fill transition-colors">
-                        <svg xmlns="http://www.w3.org/2000/svg" height="40px" viewBox="0 0 24 24" width="40px">
-                            <path d="M0 0h24v24H0V0z" fill="none" />
-                            <path
-                                d="M19.65 9.04l-4.84-.42-1.89-4.45c-.34-.81-1.5-.81-1.84 0L9.19 8.63l-4.83.41c-.88.07-1.24 1.17-.57 1.75l3.67 3.18-1.1 4.72c-.2.86.73 1.54 1.49 1.08l4.15-2.5 4.15 2.51c.76.46 1.69-.22 1.49-1.08l-1.1-4.73 3.67-3.18c.67-.58.32-1.68-.56-1.75zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z" />
-                        </svg>
-                    </span>
-                </div>
+                <StarRating v-model="rating" :size="40" />
             </div>
             <!-- Strengths/Weaknesses Selection -->
             <div class="flex flex-col gap-2">
                 <p class="text-xs font-semibold text-on-surface-variant mb-1">ویژگی‌های برجسته (انتخاب کنید)</p>
                 <div class="flex flex-wrap gap-2">
                     <button
-                        class="px-3 py-1.5 rounded-full border border-border-light text-xs text-on-background bg-surface flex items-center gap-1">
+                        @click="toggleChip('فضای کار')"
+                        class="px-3 py-1.5 rounded-full border text-xs flex items-center gap-1 transition-colors"
+                        :class="selectedChips.includes('فضای کار') ? 'border-primary bg-primary/5 text-primary' : 'border-border-light text-on-background bg-surface'">
                         <span class="material-symbols-outlined text-[14px] text-secondary fill-secondary">
                             <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px">
                                 <path d="M0 0h24v24H0V0z" fill="none" />
@@ -477,7 +521,9 @@ const actionsBottomSheet = ref(false)
                         </span> فضای کار
                     </button>
                     <button
-                        class="px-3 py-1.5 rounded-full border border-primary bg-primary/5 text-primary text-xs font-medium flex items-center gap-1">
+                        @click="toggleChip('کیفیت قهوه')"
+                        class="px-3 py-1.5 rounded-full border text-xs flex items-center gap-1 transition-colors"
+                        :class="selectedChips.includes('کیفیت قهوه') ? 'border-primary bg-primary/5 text-primary' : 'border-border-light text-on-background bg-surface'">
                         <span class="material-symbols-outlined text-[14px] fill-primary">
                             <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px">
                                 <path d="M0 0h24v24H0V0z" fill="none" />
@@ -487,7 +533,9 @@ const actionsBottomSheet = ref(false)
                         </span> کیفیت قهوه
                     </button>
                     <button
-                        class="px-3 py-1.5 rounded-full border border-border-light text-xs text-on-background bg-surface flex items-center gap-1">
+                        @click="toggleChip('برخورد پرسنل')"
+                        class="px-3 py-1.5 rounded-full border text-xs flex items-center gap-1 transition-colors"
+                        :class="selectedChips.includes('برخورد پرسنل') ? 'border-primary bg-primary/5 text-primary' : 'border-border-light text-on-background bg-surface'">
                         <span class="material-symbols-outlined text-[14px] fill-secondary">
                             <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px">
                                 <path d="M0 0h24v24H0V0z" fill="none" />
@@ -497,7 +545,9 @@ const actionsBottomSheet = ref(false)
                         </span> برخورد پرسنل
                     </button>
                     <button
-                        class="px-3 py-1.5 rounded-full border border-border-light text-xs text-on-background bg-surface flex items-center gap-1">
+                        @click="toggleChip('قیمت بالا')"
+                        class="px-3 py-1.5 rounded-full border text-xs flex items-center gap-1 transition-colors"
+                        :class="selectedChips.includes('قیمت بالا') ? 'border-primary bg-primary/5 text-primary' : 'border-border-light text-on-background bg-surface'">
                         <span class="material-symbols-outlined text-[14px] fill-error">
                             <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px">
                                 <path d="M0 0h24v24H0V0z" fill="none" />
@@ -506,7 +556,9 @@ const actionsBottomSheet = ref(false)
                         </span> قیمت بالا
                     </button>
                     <button
-                        class="px-3 py-1.5 rounded-full border border-border-light text-xs text-on-background bg-surface flex items-center gap-1">
+                        @click="toggleChip('اینترنت پرسرعت')"
+                        class="px-3 py-1.5 rounded-full border text-xs flex items-center gap-1 transition-colors"
+                        :class="selectedChips.includes('اینترنت پرسرعت') ? 'border-primary bg-primary/5 text-primary' : 'border-border-light text-on-background bg-surface'">
                         <span class="material-symbols-outlined text-[14px] fill-secondary">
                             <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px">
                                 <path d="M0 0h24v24H0V0z" fill="none" />
@@ -520,12 +572,14 @@ const actionsBottomSheet = ref(false)
             <!-- Write Review -->
             <div class="flex flex-col gap-2">
                 <textarea
+                    v-model="reviewText"
                     class="w-full bg-surface-container-low border border-border-light rounded-xl p-3 text-sm text-on-background focus:ring-2 focus:ring-primary focus:border-primary outline-none resize-none"
                     placeholder="تجربه خود را با جزئیات بنویسید... (حداقل ۵۰ کاراکتر)" rows="4"></textarea>
             </div>
             <!-- Media Upload -->
             <div class="flex gap-3">
                 <button
+                    @click="showToast('برای افزودن عکس از صفحه ثبت تجربه استفاده کنید')"
                     class="flex-1 flex flex-col items-center justify-center gap-2 py-4 border-2 border-dashed border-outline-variant rounded-xl text-on-surface-variant bg-surface-container-lowest hover:bg-surface-container-low transition-colors">
                     <span class="material-symbols-outlined text-[28px] fill-primary">
                         <svg xmlns="http://www.w3.org/2000/svg" height="28px" viewBox="0 -960 960 960" width="28px">
@@ -536,6 +590,7 @@ const actionsBottomSheet = ref(false)
                     <span class="text-xs font-medium">افزودن عکس</span>
                 </button>
                 <button
+                    @click="showToast('برای افزودن ویدیو از صفحه ثبت تجربه استفاده کنید')"
                     class="flex-1 flex flex-col items-center justify-center gap-2 py-4 border-2 border-dashed border-outline-variant rounded-xl text-on-surface-variant bg-surface-container-lowest hover:bg-surface-container-low transition-colors">
                     <span class="material-symbols-outlined text-[28px] fill-primary">
                         <svg xmlns="http://www.w3.org/2000/svg" height="28px" viewBox="0 -960 960 960" width="28px">
@@ -550,33 +605,10 @@ const actionsBottomSheet = ref(false)
         <!-- Sticky Footer of Bottom Sheet -->
         <div class="p-4 border-t border-border-light bg-surface-container-lowest shrink-0">
             <button
+                @click="publishReview"
                 class="w-full bg-primary text-white py-3.5 rounded-xl font-bold text-sm shadow-md disabled:opacity-50 disabled:bg-outline-variant">
                 ثبت و انتشار تجربه
             </button>
-        </div>
-    </div>
-    <!-- Log Experience Bottom Sheet -->
-    <div :class="{ 'open': bottomSheet }"
-        class="bottom-sheet fixed bottom-0 left-0 w-full z-50 bg-surface-container-lowest rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.1)] flex flex-col max-h-[90vh] pb-safe">
-        <!-- Handle -->
-        <div class="w-full flex justify-center pt-3 pb-2 shrink-0">
-            <div class="w-12 h-1.5 bg-outline-variant/50 rounded-full"></div>
-        </div>
-        <!-- Header -->
-        <div class="px-5 pb-3 border-b border-border-light flex items-center justify-between shrink-0">
-            <h2 class="font-bold text-lg text-on-background">ثبت تجربه جدید</h2>
-            <button @click="bottomSheet = false" class="p-1 rounded-full bg-surface-container fill-on-surface-variant">
-                <span class="material-symbols-outlined text-[20px]">
-                    <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px">
-                        <path
-                            d="M480-429 316-265q-11 11-25 10.5T266-266q-11-11-11-25.5t11-25.5l163-163-164-164q-11-11-10.5-25.5T266-695q11-11 25.5-11t25.5 11l163 164 164-164q11-11 25.5-11t25.5 11q11 11 11 25.5T695-644L531-480l164 164q11 11 11 25t-11 25q-11 11-25.5 11T644-266L480-429Z" />
-                    </svg>
-                </span>
-            </button>
-        </div>
-        <!-- Scrollable Content -->
-        <div class="overflow-y-auto px-5 py-4 flex flex-col gap-6 hide-scrollbar">
-            
         </div>
     </div>
 </template>

@@ -1,8 +1,14 @@
 <script setup lang="ts">
+const { showToast } = useToast()
+
 const isModalOpen = ref(false)
 const businessImage = ref('/img/biz/1.webp')
 const isDropdownOpen = ref(false)
 const isShareModalOpen = ref(false)
+const isFollowing = ref(false)
+const recommendation = ref<'' | 'yes' | 'no'>('')
+const followedSimilar = ref<string[]>([])
+
 const toggleDropdown = () => {
   isDropdownOpen.value = !isDropdownOpen.value
 }
@@ -19,7 +25,37 @@ const openShareModal = () => {
 
 const report = () => {
   closeDropdown()
-  alert('گزارش ارسال شد') // بعداً پیاده‌سازی کن
+  showToast('گزارش شما ثبت شد و توسط تیم بررسی می‌شود')
+}
+
+const toggleFollow = () => {
+  isFollowing.value = !isFollowing.value
+  showToast(isFollowing.value ? 'این کسب‌وکار را دنبال می‌کنید' : 'دنبال‌کردن لغو شد')
+}
+
+const recommend = (value: 'yes' | 'no') => {
+  recommendation.value = value
+  showToast(value === 'yes' ? 'نظر مثبت شما ثبت شد' : 'نظر شما ثبت شد')
+}
+
+const openReview = () => {
+  navigateTo('/add-review')
+}
+
+const routeToMap = () => {
+  if (import.meta.client) {
+    window.open('https://www.google.com/maps/search/?api=1&query=Tehran+Niavaran+Blackburn+Cafe', '_blank')
+  }
+}
+
+const toggleFollowSimilar = (name: string) => {
+  if (followedSimilar.value.includes(name)) {
+    followedSimilar.value = followedSimilar.value.filter(item => item !== name)
+    showToast(`دنبال‌کردن ${name} لغو شد`)
+  } else {
+    followedSimilar.value.push(name)
+    showToast(`${name} را دنبال می‌کنید`)
+  }
 }
 
 const currentUrl = 'https://didars.app/...' 
@@ -46,6 +82,7 @@ const currentTitle = 'کافه رستوران بلکبرن'
                         </div>
                         <div class="flex flex-row gap-3">
                             <button
+                                @click="openReview"
                                 class="bg-primary hover:bg-blue-800 text-white px-5 py-2 rounded-full font-label-md text-sm transition-all shadow-sm flex items-center gap-2">
                                 <span class="material-symbols-outlined text-[18px] fill-white">
                                     <svg xmlns="http://www.w3.org/2000/svg" enable-background="new 0 0 24 24"
@@ -61,7 +98,9 @@ const currentTitle = 'کافه رستوران بلکبرن'
                                 </span> ثبت تجربه
                             </button>
                             <button
-                                class="bg-white px-5 py-2 border rounded-full font-label-md text-sm transition-all shadow-sm flex items-center gap-2">
+                                @click="toggleFollow"
+                                class="bg-white px-5 py-2 border rounded-full font-label-md text-sm transition-all shadow-sm flex items-center gap-2"
+                                :class="{ 'text-primary border-primary': isFollowing }">
                                 <span class="material-symbols-outlined text-[18px]">
                                     <svg xmlns="http://www.w3.org/2000/svg" enable-background="new 0 0 24 24"
                                         height="24px" viewBox="0 0 24 24" width="24px">
@@ -73,7 +112,7 @@ const currentTitle = 'کافه رستوران بلکبرن'
                                                 d="M20,9V6h-2v3h-3v2h3v3h2v-3h3V9H20z M9,12c2.21,0,4-1.79,4-4c0-2.21-1.79-4-4-4S5,5.79,5,8C5,10.21,6.79,12,9,12z M9,6 c1.1,0,2,0.9,2,2c0,1.1-0.9,2-2,2S7,9.1,7,8C7,6.9,7.9,6,9,6z M15.39,14.56C13.71,13.7,11.53,13,9,13c-2.53,0-4.71,0.7-6.39,1.56 C1.61,15.07,1,16.1,1,17.22V20h16v-2.78C17,16.1,16.39,15.07,15.39,14.56z M15,18H3v-0.78c0-0.38,0.2-0.72,0.52-0.88 C4.71,15.73,6.63,15,9,15c2.37,0,4.29,0.73,5.48,1.34C14.8,16.5,15,16.84,15,17.22V18z" />
                                         </g>
                                     </svg>
-                                </span> دنبال کردن
+                                </span> {{ isFollowing ? 'دنبال می‌کنید' : 'دنبال کردن' }}
                             </button>
 
                             <!-- More Menu -->
@@ -161,7 +200,9 @@ const currentTitle = 'کافه رستوران بلکبرن'
                     <h3 class="font-headline-md text-white font-bold text-center">آیا این مکان را پیشنهاد می‌کنید؟</h3>
                     <div class="flex gap-4 justify-center">
                         <button
-                            class="flex-2 flex items-center justify-center gap-2 bg-white text-primary border border-outline-variant hover:-translate-y-1 transition text-on-surface rounded-lg p-2 font-label-md transition">
+                            @click="recommend('yes')"
+                            class="flex-2 flex items-center justify-center gap-2 border border-outline-variant hover:-translate-y-1 transition rounded-lg p-2 font-label-md"
+                            :class="recommendation === 'yes' ? 'bg-primary-container text-white' : 'bg-white text-primary text-on-surface'">
                             <span class="material-symbols-outlined fill-primary">
                                 <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960"
                                     width="24px">
@@ -171,7 +212,9 @@ const currentTitle = 'کافه رستوران بلکبرن'
                             </span> بله حتما
                         </button>
                         <button
-                            class="flex-2 flex items-center glass justify-center gap-2 border border-outline-variant text-white rounded-lg p-2 font-label-md transition">
+                            @click="recommend('no')"
+                            class="flex-2 flex items-center glass justify-center gap-2 border border-outline-variant text-white rounded-lg p-2 font-label-md transition"
+                            :class="{ 'ring-2 ring-white': recommendation === 'no' }">
                             <span class="material-symbols-outlined text-white">
                                 <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960"
                                     width="24px" fill="#fff">
@@ -262,7 +305,7 @@ const currentTitle = 'کافه رستوران بلکبرن'
                             </svg>
                         </span>
                         <a class="font-body-md text-sm truncate text-primary-container hover:underline" dir="ltr"
-                            href="#">blackburncafe.com</a>
+                            href="https://blackburncafe.com" target="_blank" rel="noopener">blackburncafe.com</a>
                     </div>
                 </div>
                 <hr class="border-border-light" />
@@ -304,6 +347,7 @@ const currentTitle = 'کافه رستوران بلکبرن'
                 <hr class="border-border-light" />
                 <div class="flex flex-col gap-2 px-5 pb-5">
                     <button
+                        @click="routeToMap"
                         class="w-full flex items-center justify-center gap-1 px-4 py-2 bg-surface-container-lowest border border-border-light rounded-lg text-on-background hover:bg-surface-container-low transition-colors text-sm font-semibold">
                         <span class="material-symbols-outlined text-[18px]">
                             <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 0 24 24" width="18px">
@@ -365,7 +409,7 @@ const currentTitle = 'کافه رستوران بلکبرن'
                 </h3>
                 <div class="flex flex-col gap-4">
                     <!-- Item -->
-                    <div class="flex items-center justify-between gap-3 group cursor-pointer">
+                    <div class="flex items-center justify-between gap-3 group cursor-pointer" @click="navigateTo('/p/sokhari')">
                         <div class="flex items-center gap-3">
                             <div class="w-12 h-12 rounded-full overflow-hidden bg-surface-variant flex-shrink-0">
                                 <img class="w-full h-full object-cover"
@@ -379,12 +423,13 @@ const currentTitle = 'کافه رستوران بلکبرن'
                             </div>
                         </div>
                         <button
+                            @click.stop="toggleFollowSimilar('سوخاری دی')"
                             class="px-4 py-1.5 rounded-full bg-surface-container text-on-surface font-label-sm font-bold hover:bg-surface-variant transition-colors">
-                            دنبال کردن
+                            {{ followedSimilar.includes('سوخاری دی') ? 'دنبال می‌کنید' : 'دنبال کردن' }}
                         </button>
                     </div>
                     <!-- Item -->
-                    <div class="flex items-center justify-between gap-3 group cursor-pointer">
+                    <div class="flex items-center justify-between gap-3 group cursor-pointer" @click="navigateTo('/p/tehran-bbq')">
                         <div class="flex items-center gap-3">
                             <div class="w-12 h-12 rounded-full overflow-hidden bg-surface-variant flex-shrink-0">
                                 <img class="w-full h-full object-cover"
@@ -398,8 +443,9 @@ const currentTitle = 'کافه رستوران بلکبرن'
                             </div>
                         </div>
                         <button
+                            @click.stop="toggleFollowSimilar('طهران باربیکیو')"
                             class="px-4 py-1.5 rounded-full bg-surface-container text-on-surface font-label-sm font-bold hover:bg-surface-variant transition-colors">
-                            دنبال کردن
+                            {{ followedSimilar.includes('طهران باربیکیو') ? 'دنبال می‌کنید' : 'دنبال کردن' }}
                         </button>
                     </div>
                 </div>

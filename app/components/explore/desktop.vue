@@ -1,43 +1,67 @@
+<script setup lang="ts">
+const { showToast } = useToast()
+
+const searchQuery = ref('')
+const activeCategory = ref('کافه')
+const activeSort = ref('ترندها')
+const showAllFilters = ref(false)
+
+const categories = ['کافه', 'فست‌فود', 'رستوران سنتی', 'فضای باز', 'قهوه تخصصی']
+const sorts = ['ترندها', 'پربازدیدترین‌ها', 'بیشترین تجربه', 'نزدیک من']
+
+const recentSearches = ref([
+  'کافه های رو باز ولیعصر',
+  'رستوران ایتالیایی',
+  'موزه هنرهای معاصر'
+])
+
+function goSearch() {
+  if (!searchQuery.value.trim()) return
+  recentSearches.value = [searchQuery.value, ...recentSearches.value.filter(item => item !== searchQuery.value)].slice(0, 5)
+  showToast('نتایج جستجو به‌روزرسانی شد')
+}
+
+function removeRecent(index: number) {
+  recentSearches.value.splice(index, 1)
+}
+
+function applyRecent(term: string) {
+  searchQuery.value = term
+  goSearch()
+}
+</script>
+
 <template>
     <div class="col-span-6 flex flex-col gap-6 py-6">
-        <div class="relative group">
-            <div
-                class="bg-surface-container-lowest border border-outline-variant rounded-full h-14 flex items-center shadow-sm relative focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all mx-4">
-                <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
-                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px">
-                        <path
-                            d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z">
-                        </path>
-                    </svg>
-                </div>
-                <input
-                    class="flex-1 bg-transparent border-none focus:ring-0 text-body-md font-body-md pl-12 pr-12 py-4 placeholder:text-outline"
-                    placeholder="جستجوی مکان، کافه، رستوران یا دسته‌بندی..." type="text">
-                <button class="absolute inset-y-1.5 left-1.5 w-11 h-11 bg-primary fill-white rounded-full flex items-center justify-center hover:bg-blue-900 transition-colors" data-icon="search">
-                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M440-120v-240h80v80h320v80H520v80h-80Zm-320-80v-80h240v80H120Zm160-160v-80H120v-80h160v-80h80v240h-80Zm160-80v-80h400v80H440Zm160-160v-240h80v80h160v80H680v80h-80Zm-480-80v-80h400v80H120Z"/></svg>
-                </button>
-            </div>
-        </div>
+        <SearchBar
+            v-model="searchQuery"
+            class="mx-4"
+            placeholder="جستجوی مکان، کافه، رستوران یا دسته‌بندی..."
+            @submit="goSearch"
+        />
         <div class="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
             <button
-                class="bg-primary text-on-primary border border-primary rounded-2xl px-5 py-2 text-label-md font-label-md whitespace-nowrap shadow-sm">کافه</button>
-            <button
-                class="bg-white border border-border-light rounded-2xl px-5 py-2 text-label-md font-label-md text-text-primary hover:border-primary hover:bg-surface-container-low transition-colors whitespace-nowrap shadow-sm">فست‌فود</button>
-            <button
-                class="bg-white border border-border-light rounded-2xl px-5 py-2 text-label-md font-label-md text-text-primary hover:border-primary hover:bg-surface-container-low transition-colors whitespace-nowrap shadow-sm">رستوران
-                سنتی</button>
-            <button
-                class="bg-white border border-border-light rounded-2xl px-5 py-2 text-label-md font-label-md text-text-primary hover:border-primary hover:bg-surface-container-low transition-colors whitespace-nowrap shadow-sm">فضای
-                باز</button>
-            <button
-                class="bg-white border border-border-light rounded-2xl px-5 py-2 text-label-md font-label-md text-text-primary hover:border-primary hover:bg-surface-container-low transition-colors whitespace-nowrap shadow-sm">قهوه
-                تخصصی</button>
+                v-for="category in categories"
+                :key="category"
+                type="button"
+                class="rounded-2xl px-5 py-2 text-label-md font-label-md whitespace-nowrap shadow-sm border transition-colors"
+                :class="activeCategory === category
+                    ? 'bg-primary text-on-primary border-primary'
+                    : 'bg-white border-border-light text-text-primary hover:border-primary hover:bg-surface-container-low'"
+                @click="activeCategory = category"
+            >{{ category }}</button>
         </div>
         <div class="flex items-center gap-6 overflow-x-auto no-scrollbar border-b border-border-light mb-2">
-            <button class="pb-3 text-label-md font-label-md text-primary border-b-2 border-primary whitespace-nowrap px-2">ترندها</button>
-            <button class="pb-3 text-label-md font-label-md text-on-surface-variant hover:text-primary transition-colors whitespace-nowrap px-2">پربازدیدترین‌ها</button>
-            <button class="pb-3 text-label-md font-label-md text-on-surface-variant hover:text-primary transition-colors whitespace-nowrap px-2">بیشترین تجربه</button>
-            <button class="pb-3 text-label-md font-label-md text-on-surface-variant hover:text-primary transition-colors whitespace-nowrap px-2">نزدیک من</button>
+            <button
+                v-for="sort in sorts"
+                :key="sort"
+                type="button"
+                class="pb-3 text-label-md font-label-md whitespace-nowrap px-2 border-b-2 transition-colors"
+                :class="activeSort === sort
+                    ? 'text-primary border-primary'
+                    : 'text-on-surface-variant hover:text-primary border-transparent'"
+                @click="activeSort = sort"
+            >{{ sort }}</button>
         </div>
         <div class="flex flex-col gap-6">
             <RouterLink to="/p/venus" class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-[0_10px_25px_-5px_rgba(30,58,138,0.05)] hover:shadow-[0_15px_35px_-5px_rgba(30,58,138,0.1)] transition-shadow duration-300 flex flex-col md:flex-row cursor-pointer">
@@ -149,10 +173,29 @@
                         </div>
                     </div>
                 </label>
+                <template v-if="showAllFilters">
+                    <label class="flex items-center justify-between cursor-pointer">
+                        <span class="text-body-sm text-text-primary">پارکینگ دارد</span>
+                        <div class="relative">
+                            <input class="sr-only peer" type="checkbox">
+                            <div class="w-11 h-6 bg-surface-container-high rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
+                        </div>
+                    </label>
+                    <label class="flex items-center justify-between cursor-pointer">
+                        <span class="text-body-sm text-text-primary">مناسب کودکان</span>
+                        <div class="relative">
+                            <input class="sr-only peer" type="checkbox">
+                            <div class="w-11 h-6 bg-surface-container-high rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
+                        </div>
+                    </label>
+                </template>
             </div>
             <button
-                class="w-full mt-5 py-2 text-primary rounded-xl text-label-sm font-label-sm hover:bg-gray-50 transition-colors border border-transparent hover:border-border-light">
-                نمایش تمام فیلترها
+                type="button"
+                class="w-full mt-5 py-2 text-primary rounded-xl text-label-sm font-label-sm hover:bg-gray-50 transition-colors border border-transparent hover:border-border-light"
+                @click="showAllFilters = !showAllFilters"
+            >
+                {{ showAllFilters ? 'بستن فیلترها' : 'نمایش تمام فیلترها' }}
             </button>
         </div>
         <div class="bg-white rounded-3xl shadow-sm border border-border-light p-5">
@@ -178,9 +221,9 @@
                                     d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
                             </svg>
                         </span>
-                        <span>کافه های رو باز ولیعصر</span>
+                        <button type="button" class="text-right hover:text-primary" @click="applyRecent('کافه های رو باز ولیعصر')">کافه های رو باز ولیعصر</button>
                     </div>
-                    <button class="text-outline-variant hover:text-error transition-colors">
+                    <button type="button" class="text-outline-variant hover:text-error transition-colors" aria-label="حذف جستجو" @click="removeRecent(0)">
                         <span class="material-symbols-outlined text-sm fill-on-surface-variant">
                             <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px">
                                 <path d="M0 0h24v24H0V0z" fill="none" />
@@ -201,9 +244,9 @@
                                     d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
                             </svg>
                         </span>
-                        <span>رستوران ایتالیایی</span>
+                        <button type="button" class="text-right hover:text-primary" @click="applyRecent('رستوران ایتالیایی')">رستوران ایتالیایی</button>
                     </div>
-                    <button class="text-outline-variant hover:text-error transition-colors">
+                    <button type="button" class="text-outline-variant hover:text-error transition-colors" aria-label="حذف جستجو" @click="removeRecent(1)">
                         <span class="material-symbols-outlined text-sm fill-on-surface-variant">
                             <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px">
                                 <path d="M0 0h24v24H0V0z" fill="none" />
@@ -224,9 +267,9 @@
                                     d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
                             </svg>
                         </span>
-                        <span>موزه هنرهای معاصر</span>
+                        <button type="button" class="text-right hover:text-primary" @click="applyRecent('موزه هنرهای معاصر')">موزه هنرهای معاصر</button>
                     </div>
-                    <button class="text-outline-variant hover:text-error transition-colors">
+                    <button type="button" class="text-outline-variant hover:text-error transition-colors" aria-label="حذف جستجو" @click="removeRecent(2)">
                         <span class="material-symbols-outlined text-sm fill-on-surface-variant">
                             <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px">
                                 <path d="M0 0h24v24H0V0z" fill="none" />
@@ -239,13 +282,6 @@
             </div>
         </div>
 
-        <div
-            class="flex flex-wrap gap-x-4 gap-y-2 text-[14px] text-on-surface-variant mt-4 px-2 border-t py-2 border-surface-container-low">
-            <a class="hover:text-primary transition-colors" href="#">درباره دیدرس</a>
-            <a class="hover:text-primary transition-colors" href="#">قوانین و مقررات</a>
-            <a class="hover:text-primary transition-colors" href="#">حریم خصوصی</a>
-            <a class="hover:text-primary transition-colors" href="#">کسب‌وکارها</a>
-            <span class="w-full mt-2 text-outline">© ۱۴۰۵ پلتفرم دیدرس</span>
-        </div>
+        <FooterLinks />
     </div>
 </template>

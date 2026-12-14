@@ -1,3 +1,11 @@
+<script setup lang="ts">
+const activeTab = ref('برای شما')
+
+const tabs = ['برای شما', 'جدیدترین‌ها', 'پربازدید', 'اطراف من']
+
+const topics = ['#رستوران_ایتالیایی', '#طبیعت_گردی', '#گالری_هنری', '#کافه_بازی']
+</script>
+
 <template>
     <header class="sticky top-0 z-50 bg-surface-container-lowest px-margin-mobile h-16 flex items-center justify-between">
         <div class="text-headline-md font-bold text-primary flex items-center gap-1">
@@ -31,14 +39,15 @@
             <!-- Horizontal Tabs -->
             <div class="flex overflow-x-auto justify-between hide-scrollbar px-margin-mobile gap-6 border-b border-outline-variant">
                 <button
-                    class="whitespace-nowrap pb-3 text-label-md font-bold text-primary border-b-2 border-primary">برای
-                    شما</button>
-                <button
-                    class="whitespace-nowrap pb-3 text-label-md font-medium text-on-surface-variant hover:text-on-surface">جدیدترین‌ها</button>
-                <button class="whitespace-nowrap pb-3 text-label-md font-medium text-on-surface-variant hover:text-on-surface">پربازدید</button>
-                <button
-                    class="whitespace-nowrap pb-3 text-label-md font-medium text-on-surface-variant hover:text-on-surface">اطراف
-                    من</button>
+                    v-for="tab in tabs"
+                    :key="tab"
+                    type="button"
+                    class="whitespace-nowrap pb-3 text-label-md transition-colors border-b-2"
+                    :class="activeTab === tab
+                        ? 'font-bold text-primary border-primary'
+                        : 'font-medium text-on-surface-variant hover:text-on-surface border-transparent'"
+                    @click="activeTab = tab"
+                >{{ tab }}</button>
             </div>
         </div>
         <div class="flex flex-col gap-2 bg-surface-container-low pt-2">
@@ -60,11 +69,11 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button class="text-on-surface-variant p-1">
+                        <RouterLink to="/p/venus" class="text-on-surface-variant p-1" aria-label="مشاهده صفحه کسب‌وکار">
                             <span class="material-symbols-outlined text-[20px]">
                                 <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#1f1f1f"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
                             </span>
-                        </button>
+                        </RouterLink>
                     </div>
                 </div>
                 <!-- Content Text -->
@@ -108,31 +117,8 @@
                     </div>
                 </div>
                 <!-- Actions -->
-                <div class="flex items-center justify-between border-t border-outline-variant pt-3 px-4 mt-1">
-                    <div class="flex items-center gap-4">
-                        <button class="flex items-center gap-1 text-on-surface-variant text-label-sm">
-                            <span class="material-symbols-outlined fill-on-surface-variant text-[20px]">
-                                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#1f1f1f"><path d="M720-120H280v-520l280-280 50 50q7 7 11.5 19t4.5 23v14l-44 174h258q32 0 56 24t24 56v80q0 7-2 15t-4 15L794-168q-9 20-30 34t-44 14Zm-360-80h360l120-280v-80H480l54-220-174 174v406Zm0-406v406-406Zm-80-34v80H160v360h120v80H80v-520h200Z"/></svg>                            
-                            </span> ۲۴
-                        </button>
-                        <button class="flex items-center gap-1 text-on-surface-variant text-label-sm">
-                            <span class="material-symbols-outlined fill-on-surface-variant text-[20px]">
-                                <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px"><path d="M80-80v-720q0-33 23.5-56.5T160-880h640q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H240L80-80Zm126-240h594v-480H160v525l46-45Zm-46 0v-480 480Z"></path></svg>
-                            </span> ۵
-                        </button>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <button class="text-on-surface-variant">
-                            <span class="material-symbols-outlined text-[20px]">
-                                <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px"><path d="M200-120v-640q0-33 23.5-56.5T280-840h400q33 0 56.5 23.5T760-760v640L480-240 200-120Zm80-122 200-86 200 86v-518H280v518Zm0-518h400-400Z"></path></svg>
-                            </span>
-                        </button>
-                        <button class="text-on-surface-variant">
-                            <span class="material-symbols-outlined text-[20px]">
-                                <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px"><path d="M680-80q-50 0-85-35t-35-85q0-6 3-28L282-392q-16 15-37 23.5t-45 8.5q-50 0-85-35t-35-85q0-50 35-85t85-35q24 0 45 8.5t37 23.5l281-164q-2-7-2.5-13.5T560-760q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35q-24 0-45-8.5T598-672L317-508q2 7 2.5 13.5t.5 14.5q0 8-.5 14.5T317-452l281 164q16-15 37-23.5t45-8.5q50 0 85 35t35 85q0 50-35 85t-85 35Zm0-80q17 0 28.5-11.5T720-200q0-17-11.5-28.5T680-240q-17 0-28.5 11.5T640-200q0 17 11.5 28.5T680-160ZM200-440q17 0 28.5-11.5T240-480q0-17-11.5-28.5T200-520q-17 0-28.5 11.5T160-480q0 17 11.5 28.5T200-440Zm508.5-291.5Q720-743 720-760t-11.5-28.5Q697-800 680-800t-28.5 11.5Q640-777 640-760t11.5 28.5Q663-720 680-720t28.5-11.5ZM680-200ZM200-480Zm480-280Z"></path></svg>
-                            </span>
-                        </button>
-                    </div>
+                <div class="px-4">
+                    <FeedActions post-id="cafe-viona" :likes="24" :comments="5" />
                 </div>
                 <!-- Business Reply (Nested) -->
                 <div class="bg-surface-container border-r-2 border-primary pr-3 pl-2 py-2 my-2 rounded-l-lg mx-4">
@@ -153,7 +139,7 @@
                 <h3 class="font-headline-md text-on-surface font-bold mb-3">ترندهای این هفته</h3>
                 <div class="flex overflow-x-auto hide-scrollbar gap-4 -mx-4 px-4 pb-2">
                     <!-- Trend Card 1 -->
-                    <div class="w-40 shrink-0 border border-outline-variant rounded-xl overflow-hidden">
+                    <RouterLink to="/p/museum" class="w-40 shrink-0 border border-outline-variant rounded-xl overflow-hidden block">
                         <img alt="موزه" class="h-24 w-full object-cover"
                             src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5jxJusHCP2LJwnCKljgzdxlFFyoDsoc4nUmUxJxbd7G_F4pILtKp4ZVMynvgiaARV7BJGpigwuKpaiHALZSh7brobQXAVUxWVWoUZnVk7Loxj1RVVkmUvg4Sr_4sQMJ1UvD9NgDGNVv-birFkVmMnL7vwBpD3x7_1k2RvNkZuYF4kd11hy5NyWPpw4yRFvIRDbFG1LvHPxU7KHxDImqnxhcRfvZBWwGtEd916mLJOkFwChIQ7Hi5Q4YrD5a4LRPm3Ta406hNPfhI">
                         <div class="p-2">
@@ -163,9 +149,9 @@
                                     style="font-variation-settings: 'FILL' 1;">star</span> ۴.۸
                             </div>
                         </div>
-                    </div>
+                    </RouterLink>
                     <!-- Trend Card 2 -->
-                    <div class="w-40 shrink-0 border border-outline-variant rounded-xl overflow-hidden">
+                    <RouterLink to="/p/bookland" class="w-40 shrink-0 border border-outline-variant rounded-xl overflow-hidden block">
                         <img alt="کتابفروشی" class="h-24 w-full object-cover"
                             src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqD9h1CvINXCQToiZSjV9aO1DRLi0PzPgVK10kBM2DoLtTgDNa1y8xpQ2YFQRDW6OS5d9VX0JhdIuejFiky8NE0qu_TUthn-4NcaUpB40p_GeUqbXdZk3OviqIz_HfuXRqDqzjdNKChNdvlwK6kQuYe2TwY3fIGsvQyVfA6hj8d5LH-yJCLtM43btcI_7bI6nNWy6vN1dZsa74w81SdTzcSEKjJpH8Ys2TXPpU1saPcQ0kifZ8Tx6oT9u42T0xWFbLljW6YqsV71M">
                         <div class="p-2">
@@ -175,17 +161,16 @@
                                     style="font-variation-settings: 'FILL' 1;">star</span> ۴.۶
                             </div>
                         </div>
-                    </div>
+                    </RouterLink>
                 </div>
                 <h3 class="font-headline-md text-on-surface font-bold mt-4 mb-2">موضوعات محبوب</h3>
                 <div class="flex flex-wrap gap-2">
-                    <span
-                        class="px-3 py-1.5 border border-outline-variant rounded-full text-label-sm">#رستوران_ایتالیایی</span>
-                    <span
-                        class="px-3 py-1.5 border border-outline-variant rounded-full text-label-sm">#طبیعت_گردی</span>
-                    <span
-                        class="px-3 py-1.5 border border-outline-variant rounded-full text-label-sm">#گالری_هنری</span>
-                    <span class="px-3 py-1.5 border border-outline-variant rounded-full text-label-sm">#کافه_بازی</span>
+                    <RouterLink
+                        v-for="topic in topics"
+                        :key="topic"
+                        :to="{ path: '/explore', query: { topic } }"
+                        class="px-3 py-1.5 border border-outline-variant rounded-full text-label-sm hover:border-primary hover:text-primary transition-colors"
+                    >{{ topic }}</RouterLink>
                 </div>
             </div>
             <!-- Feed Card 2 -->
@@ -203,11 +188,11 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button class="text-on-surface-variant p-1">
+                        <RouterLink to="/p/divan" class="text-on-surface-variant p-1" aria-label="مشاهده صفحه کسب‌وکار">
                             <span class="material-symbols-outlined text-[20px]">
                                 <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#1f1f1f"><path d="M0 0h24v24H0V0z" fill="none"></path><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"></path></svg>
                             </span>
-                        </button>
+                        </RouterLink>
                     </div>
                 </div>
                 <div>
@@ -240,32 +225,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="flex items-center justify-between border-t border-outline-variant pt-3 mt-1">
-                    <div class="flex items-center gap-4">
-                        <button class="flex items-center gap-1 text-on-surface-variant text-label-sm">
-                            <span class="material-symbols-outlined fill-on-surface-variant text-[20px]">
-                                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#1f1f1f"><path d="M720-120H280v-520l280-280 50 50q7 7 11.5 19t4.5 23v14l-44 174h258q32 0 56 24t24 56v80q0 7-2 15t-4 15L794-168q-9 20-30 34t-44 14Zm-360-80h360l120-280v-80H480l54-220-174 174v406Zm0-406v406-406Zm-80-34v80H160v360h120v80H80v-520h200Z"/></svg>                            
-                            </span> ۲۴
-                        </button>
-                        <button class="flex items-center gap-1 text-on-surface-variant text-label-sm">
-                            <span class="material-symbols-outlined fill-on-surface-variant text-[20px]">
-                                <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px"><path d="M80-80v-720q0-33 23.5-56.5T160-880h640q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H240L80-80Zm126-240h594v-480H160v525l46-45Zm-46 0v-480 480Z"></path></svg>
-                            </span> ۵
-                        </button>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <button class="text-on-surface-variant">
-                            <span class="material-symbols-outlined text-[20px]">
-                                <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px"><path d="M200-120v-640q0-33 23.5-56.5T280-840h400q33 0 56.5 23.5T760-760v640L480-240 200-120Zm80-122 200-86 200 86v-518H280v518Zm0-518h400-400Z"></path></svg>
-                            </span>
-                        </button>
-                        <button class="text-on-surface-variant">
-                            <span class="material-symbols-outlined text-[20px]">
-                                <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px"><path d="M680-80q-50 0-85-35t-35-85q0-6 3-28L282-392q-16 15-37 23.5t-45 8.5q-50 0-85-35t-35-85q0-50 35-85t85-35q24 0 45 8.5t37 23.5l281-164q-2-7-2.5-13.5T560-760q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35q-24 0-45-8.5T598-672L317-508q2 7 2.5 13.5t.5 14.5q0 8-.5 14.5T317-452l281 164q16-15 37-23.5t45-8.5q50 0 85 35t35 85q0 50-35 85t-85 35Zm0-80q17 0 28.5-11.5T720-200q0-17-11.5-28.5T680-240q-17 0-28.5 11.5T640-200q0 17 11.5 28.5T680-160ZM200-440q17 0 28.5-11.5T240-480q0-17-11.5-28.5T200-520q-17 0-28.5 11.5T160-480q0 17 11.5 28.5T200-440Zm508.5-291.5Q720-743 720-760t-11.5-28.5Q697-800 680-800t-28.5 11.5Q640-777 640-760t11.5 28.5Q663-720 680-720t28.5-11.5ZM680-200ZM200-480Zm480-280Z"></path></svg>
-                            </span>
-                        </button>
-                    </div>
-                </div>
+                <FeedActions post-id="divan" :likes="24" :comments="5" />
             </article>
         </div>
     </main>

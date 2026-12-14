@@ -1,8 +1,55 @@
+<script setup lang="ts">
+const { showToast } = useToast()
+const router = useRouter()
+
+const activeTab = ref('تجربه‌ها')
+const tabs = ['تجربه‌ها', 'ذخیره‌ها', 'نظرات']
+const isFollowing = ref(false)
+const followedUsers = ref<string[]>([])
+
+function goBack() {
+  if (import.meta.client && window.history.length > 1) {
+    router.back()
+  } else {
+    navigateTo('/')
+  }
+}
+
+async function shareProfile() {
+  const url = `${window.location.origin}/profile`
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'پروفایل آرش راد در دیدرس', url })
+      return
+    }
+    await navigator.clipboard.writeText(url)
+    showToast('لینک پروفایل کپی شد')
+  } catch {
+    showToast('اشتراک‌گذاری انجام نشد', 'error')
+  }
+}
+
+function toggleFollow() {
+  isFollowing.value = !isFollowing.value
+  showToast(isFollowing.value ? 'آرش راد را دنبال می‌کنید' : 'دنبال‌کردن لغو شد')
+}
+
+function toggleFollowUser(name: string) {
+  if (followedUsers.value.includes(name)) {
+    followedUsers.value = followedUsers.value.filter(item => item !== name)
+    showToast(`دنبال‌کردن ${name} لغو شد`)
+  } else {
+    followedUsers.value.push(name)
+    showToast(`${name} دنبال شد`)
+  }
+}
+</script>
+
 <template>
     <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-border px-4 py-3 flex items-center justify-between"
         data-purpose="top-navbar">
         <div class="flex items-center gap-3">
-            <button class="text-textMain p-1 rounded-full hover:bg-gray-100 transition-colors">
+            <button type="button" aria-label="بازگشت" class="text-textMain p-1 rounded-full hover:bg-gray-100 transition-colors" @click="goBack">
                 <span class="material-icons-outlined">
                     <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px">
                         <path d="M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z" />
@@ -12,7 +59,7 @@
             <h1 class="text-lg font-bold text-textMain">پروفایل</h1>
         </div>
         <div class="flex items-center gap-2">
-            <button class="text-textMain p-1 rounded-full hover:bg-gray-100 transition-colors">
+            <button type="button" aria-label="اشتراک‌گذاری پروفایل" class="text-textMain p-1 rounded-full hover:bg-gray-100 transition-colors" @click="shareProfile">
                 <span class="material-icons-outlined">
                     <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px">
                         <path
@@ -20,7 +67,7 @@
                     </svg>
                 </span>
             </button>
-            <button class="text-textMain p-1 rounded-full hover:bg-gray-100 transition-colors">
+            <button type="button" aria-label="گزینه‌های بیشتر" class="text-textMain p-1 rounded-full hover:bg-gray-100 transition-colors" @click="showToast('گزینه‌های بیشتری برای پروفایل در دسترس نیست', 'info')">
                 <span class="material-icons-outlined">
                     <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px">
                         <path
@@ -49,14 +96,18 @@
                 <!-- Actions -->
                 <div class="flex items-center gap-3 pb-2">
                     <button
+                        @click="showToast('اعلان جدیدی ندارید')"
                         class="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-textMain hover:bg-gray-50 transition-colors">
                         <span class="material-icons-outlined text-[20px]">
                             <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-500Zm0 420q-33 0-56.5-23.5T400-160h160q0 33-23.5 56.5T480-80Zm240-360v-120H600v-80h120v-120h80v120h120v80H800v120h-80ZM160-200v-80h80v-280q0-83 50-147.5T420-792v-28q0-25 17.5-42.5T480-880q25 0 42.5 17.5T540-820v28q14 4 27.5 8.5T593-772q-15 14-27 30.5T545-706q-15-7-31.5-10.5T480-720q-66 0-113 47t-47 113v280h320v-112q18 11 38 18t42 11v83h80v80H160Z"/></svg>
                         </span>
                     </button>
                     <button
-                        class="bg-primary hover:bg-primary-dark text-white px-6 py-2 rounded-full font-medium text-sm transition-colors shadow-sm">
-                        دنبال کردن
+                        type="button"
+                        class="px-6 py-2 rounded-full font-medium text-sm transition-colors shadow-sm"
+                        :class="isFollowing ? 'bg-surface-container-high text-on-surface' : 'bg-primary hover:bg-primary-dark text-white'"
+                        @click="toggleFollow">
+                        {{ isFollowing ? 'دنبال می‌کنید' : 'دنبال کردن' }}
                     </button>
                 </div>
             </div>
@@ -83,7 +134,7 @@
                     </span>
                     <span>عضویت از فروردین ۱۴۰۱</span>
                 </div>
-                <a class="flex items-center gap-1 text-brand hover:underline" href="#">
+                <a class="flex items-center gap-1 text-brand hover:underline" href="https://deedras.ir/arash" target="_blank" rel="noopener">
                     <span class="material-icons-outlined text-[16px]">
                         <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="16px"><path d="M440-280H280q-83 0-141.5-58.5T80-480q0-83 58.5-141.5T280-680h160v80H280q-50 0-85 35t-35 85q0 50 35 85t85 35h160v80ZM320-440v-80h320v80H320Zm200 160v-80h160q50 0 85-35t35-85q0-50-35-85t-85-35H520v-80h160q83 0 141.5 58.5T880-480q0 83-58.5 141.5T680-280H520Z"/></svg>
                     </span>
@@ -108,15 +159,16 @@
         </div>
     </header>
     <div class="flex border-b border-border bg-white sticky top-[53px] z-40" data-purpose="profile-tabs">
-        <button class="flex-1 py-3 text-sm font-bold text-primary border-b-2 border-primary text-center">
-            تجربه‌ها
-        </button>
-        <button class="flex-1 py-3 text-sm font-medium text-textSub hover:text-textMain text-center transition-colors">
-            ذخیره‌ها
-        </button>
-        <button class="flex-1 py-3 text-sm font-medium text-textSub hover:text-textMain text-center transition-colors">
-            نظرات
-        </button>
+        <button
+            v-for="tab in tabs"
+            :key="tab"
+            type="button"
+            class="flex-1 py-3 text-sm text-center border-b-2 transition-colors"
+            :class="activeTab === tab
+                ? 'font-bold text-primary border-primary'
+                : 'font-medium text-textSub hover:text-textMain border-transparent'"
+            @click="activeTab = tab"
+        >{{ tab }}</button>
     </div>
     <main class="pb-24">
         <!-- Feed: Experience Cards -->
@@ -150,7 +202,7 @@
             <section class="bg-surface-container-low py-8 overflow-hidden">
                 <div class="px-margin-mobile flex items-center justify-between mb-4">
                     <h3 class="font-headline-md text-headline-md text-on-background">پیشنهاد برای شما</h3>
-                    <button class="text-secondary font-label-md">مشاهده همه</button>
+                    <RouterLink to="/explore" class="text-secondary font-label-md">مشاهده همه</RouterLink>
                 </div>
                 <div class="flex overflow-x-auto gap-4 px-margin-mobile hide-scrollbar">
                     <!-- User Card 1 -->
@@ -163,8 +215,10 @@
                         <p class="font-label-md text-label-md text-on-background">سارا احمدی</p>
                         <p class="font-label-sm text-label-sm text-on-surface-variant mb-4">متخصص معماری</p>
                         <button
-                            class="w-full py-2 bg-primary text-on-primary rounded-full font-label-md active:scale-95 transition-transform">دنبال
-                            کردن</button>
+                            type="button"
+                            class="w-full py-2 rounded-full font-label-md active:scale-95 transition-transform"
+                            :class="followedUsers.includes('سارا احمدی') ? 'bg-surface-container-high text-on-surface' : 'bg-primary text-on-primary'"
+                            @click="toggleFollowUser('سارا احمدی')">{{ followedUsers.includes('سارا احمدی') ? 'دنبال می‌کنید' : 'دنبال کردن' }}</button>
                     </div>
                     <!-- User Card 2 -->
                     <div class="w-48 bg-background p-4 rounded-3xl flex flex-col items-center flex-shrink-0 shadow-sm">
@@ -176,8 +230,10 @@
                         <p class="font-label-md text-label-md text-on-background">نیما راد</p>
                         <p class="font-label-sm text-label-sm text-on-surface-variant mb-4">عکاس شهر</p>
                         <button
-                            class="w-full py-2 bg-primary text-on-primary rounded-full font-label-md active:scale-95 transition-transform">دنبال
-                            کردن</button>
+                            type="button"
+                            class="w-full py-2 rounded-full font-label-md active:scale-95 transition-transform"
+                            :class="followedUsers.includes('نیما راد') ? 'bg-surface-container-high text-on-surface' : 'bg-primary text-on-primary'"
+                            @click="toggleFollowUser('نیما راد')">{{ followedUsers.includes('نیما راد') ? 'دنبال می‌کنید' : 'دنبال کردن' }}</button>
                     </div>
                 </div>
             </section>

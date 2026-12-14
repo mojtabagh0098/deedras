@@ -16,6 +16,42 @@ const business = computed(() => props.experience.business || {})
 const stats = computed(() => props.experience.stats || {})
 
 const hasVerified = computed(() => user.value.verified !== false)
+
+const { showToast } = useToast()
+const useful = ref(false)
+const saved = ref(false)
+
+function toggleUseful() {
+  useful.value = !useful.value
+  showToast(useful.value ? 'این تجربه را مفید دانستید' : 'نظر شما برداشته شد')
+}
+
+function openComments() {
+  navigateTo(`/p/${business.value.id || 'shandiz'}`)
+}
+
+async function shareExperience() {
+  const url = `${window.location.origin}/p/${business.value.id || 'shandiz'}`
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'تجربه در دیدرس', url })
+      return
+    }
+    await navigator.clipboard.writeText(url)
+    showToast('لینک تجربه کپی شد')
+  } catch {
+    showToast('اشتراک‌گذاری انجام نشد', 'error')
+  }
+}
+
+function toggleSave() {
+  saved.value = !saved.value
+  showToast(saved.value ? 'تجربه ذخیره شد' : 'از ذخیره‌ها حذف شد')
+}
+
+function openMore() {
+  showToast('گزینه‌های بیشتر به‌زودی در دسترس قرار می‌گیرد')
+}
 </script>
 
 <template>
@@ -39,7 +75,7 @@ const hasVerified = computed(() => user.value.verified !== false)
         </div>
       </div>
 
-      <button class="fill-slate-400 hover:fill-slate-600 hover:bg-slate-100 p-2 rounded-full transition-colors">
+      <button class="fill-slate-400 hover:fill-slate-600 hover:bg-slate-100 p-2 rounded-full transition-colors" @click="openMore">
         <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#1f1f1f">
           <path
             d="M240-400q-33 0-56.5-23.5T160-480q0-33 23.5-56.5T240-560q33 0 56.5 23.5T320-480q0 33-23.5 56.5T240-400Zm240 0q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm240 0q-33 0-56.5-23.5T640-480q0-33 23.5-56.5T720-560q33 0 56.5 23.5T800-480q0 33-23.5 56.5T720-400Z" />
@@ -117,7 +153,9 @@ const hasVerified = computed(() => user.value.verified !== false)
     <!-- Action Buttons -->
     <div class="px-2 py-1 flex items-center justify-between text-sm">
       <button
-        class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl hover:bg-gray-100 transition-colors group/item">
+        class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl hover:bg-gray-100 transition-colors group/item"
+        :class="{ 'text-primary': useful }"
+        @click="toggleUseful">
         <span class="text-xl fill-current group-hover/item:fill-primary transition-colors">
           <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px">
             <path
@@ -128,7 +166,8 @@ const hasVerified = computed(() => user.value.verified !== false)
       </button>
 
       <button
-        class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl hover:bg-gray-100 transition-colors group/item">
+        class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl hover:bg-gray-100 transition-colors group/item"
+        @click="openComments">
         <span class="text-xl fill-current group-hover/item:fill-primary transition-colors">
           <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px">
             <path
@@ -139,7 +178,8 @@ const hasVerified = computed(() => user.value.verified !== false)
       </button>
 
       <button
-        class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl hover:bg-gray-100 transition-colors group/item">
+        class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl hover:bg-gray-100 transition-colors group/item"
+        @click="shareExperience">
         <span class="text-xl fill-current group-hover/item:fill-primary transition-colors -scale-x-100">
           <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px">
             <path
@@ -150,7 +190,9 @@ const hasVerified = computed(() => user.value.verified !== false)
       </button>
 
       <button
-        class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl hover:bg-gray-100 transition-colors group/item">
+        class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl hover:bg-gray-100 transition-colors group/item"
+        :class="{ 'text-primary': saved }"
+        @click="toggleSave">
         <span class="text-xl fill-current group-hover/item:fill-primary transition-colors">
           <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px">
             <path

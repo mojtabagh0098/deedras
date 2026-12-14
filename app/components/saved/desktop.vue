@@ -1,3 +1,19 @@
+<script setup lang="ts">
+const { showToast } = useToast()
+
+const sortOpen = ref(false)
+const activeSort = ref('جدیدترین')
+const searchQuery = ref('')
+
+const sortOptions = ['جدیدترین', 'قدیمی‌ترین', 'بیشترین امتیاز']
+
+function selectSort(option: string) {
+  activeSort.value = option
+  sortOpen.value = false
+  showToast(`مرتب‌سازی بر اساس ${option}`)
+}
+</script>
+
 <template>
     <div class="col-span-6 flex flex-col gap-6 py-6">
         <div class="flex items-center justify-between mb-8 pb-4 border-b border-surface-variant">
@@ -7,15 +23,33 @@
                     24 تجربه ذخیره شده · آخرین ذخیره: ۲ روز پیش
                 </p>
             </div>
-            <div
-                class="flex items-center gap-2 text-on-surface-variant font-label-md text-label-md bg-white px-3 py-1.5 rounded-full border border-outline-variant/30 cursor-pointer hover:bg-surface-container-high transition-colors">
-                <span class="material-symbols-outlined">
-                    <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 0 24 24" width="18px">
-                        <path d="M0 0h24v24H0V0z" fill="none" />
-                        <path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z" />
-                    </svg>
-                </span>
-                <span>جدیدترین</span>
+            <div class="relative">
+                <button
+                    type="button"
+                    class="flex items-center gap-2 text-on-surface-variant font-label-md text-label-md bg-white px-3 py-1.5 rounded-full border border-outline-variant/30 hover:bg-surface-container-high transition-colors"
+                    @click="sortOpen = !sortOpen"
+                >
+                    <span class="material-symbols-outlined">
+                        <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 0 24 24" width="18px">
+                            <path d="M0 0h24v24H0V0z" fill="none" />
+                            <path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z" />
+                        </svg>
+                    </span>
+                    <span>{{ activeSort }}</span>
+                </button>
+                <div
+                    v-if="sortOpen"
+                    class="absolute left-0 top-full mt-2 w-40 bg-white border border-outline-variant/30 rounded-xl shadow-lg overflow-hidden z-20"
+                >
+                    <button
+                        v-for="option in sortOptions"
+                        :key="option"
+                        type="button"
+                        class="block w-full text-right px-4 py-2 text-sm hover:bg-surface-container-low transition-colors"
+                        :class="{ 'text-primary font-bold': activeSort === option }"
+                        @click="selectSort(option)"
+                    >{{ option }}</button>
+                </div>
             </div>
         </div>
         <div class="flex-grow flex flex-col items-center justify-center bg-surface-container-lowest rounded-3xl border border-outline-variant/20 p-8 shadow-[0_8px_30px_rgba(0,0,0,0.02)] min-h-[400px]">
@@ -77,27 +111,14 @@
         </div>
     </div>
     <div class="col-span-4 flex flex-col gap-6 py-6 sticky top-[-444px]">
-        <div class="relative group">
-            <div
-                class="bg-surface-container-lowest border border-outline-variant rounded-full h-14 flex items-center shadow-sm relative focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all">
-                <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
-                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px">
-                        <path
-                            d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z">
-                        </path>
-                    </svg>
-                </div>
-                <input
-                    class="flex-1 bg-transparent border-none focus:ring-0 text-body-md font-body-md pl-12 pr-12 py-4 placeholder:text-outline"
-                    placeholder="جستجو برای مکان، تجربه، یا افراد..." type="text">
-            </div>
-        </div>
+        <SearchBar v-model="searchQuery" :button="false" @submit="showToast('نتایج جستجو به‌روزرسانی شد')" />
         <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-5 flex flex-col gap-4">
             <h2 class="text-label-md text-lg font-label-md text-text-primary flex items-center gap-2">
                 پرجستجوترین‌ها
             </h2>
             <div class="flex flex-col gap-3">
                 <div
+                    @click="searchQuery = 'پاتوق‌های دانشجویی'; showToast('نتایج جستجو به‌روزرسانی شد')"
                     class="flex items-center justify-between group cursor-pointer p-2 hover:bg-gray-50 rounded-xl transition-colors">
                     <div
                         class="flex flex-col gap-2 text-body-sm text-on-surface-variant group-hover:text-primary transition-colors">
@@ -118,6 +139,7 @@
                     </span>
                 </div>
                 <div
+                    @click="searchQuery = 'صبحانه‌های تهران'; showToast('نتایج جستجو به‌روزرسانی شد')"
                     class="flex items-center justify-between group cursor-pointer p-2 hover:bg-gray-50 rounded-xl transition-colors">
                     <div
                         class="flex flex-col gap-2 text-body-sm text-on-surface-variant group-hover:text-primary transition-colors">
@@ -185,16 +207,10 @@
                     </div>
                 </div>
             </div>
-            <button class="w-full mt-2 text-primary font-label-sm text-label-sm font-bold py-2 hover:bg-surface-container-low rounded-lg transition-colors border border-outline-variant">
+            <RouterLink to="/explore" class="block text-center w-full mt-2 text-primary font-label-sm text-label-sm font-bold py-2 hover:bg-surface-container-low rounded-lg transition-colors border border-outline-variant">
                 مشاهده بیشتر
-            </button>
+            </RouterLink>
         </div>
-        <div class="flex flex-wrap gap-x-4 gap-y-2 text-[14px] text-on-surface-variant mt-4 px-2 border-t py-2 border-surface-container-low">
-            <a class="hover:text-primary transition-colors" href="#">درباره دیدرس</a>
-            <a class="hover:text-primary transition-colors" href="#">قوانین و مقررات</a>
-            <a class="hover:text-primary transition-colors" href="#">حریم خصوصی</a>
-            <a class="hover:text-primary transition-colors" href="#">کسب‌وکارها</a>
-            <span class="w-full mt-2 text-outline">© ۱۴۰۵ پلتفرم دیدرس</span>
-        </div>
+        <FooterLinks />
     </div>
 </template>

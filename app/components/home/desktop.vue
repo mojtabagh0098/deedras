@@ -1,11 +1,16 @@
 <script setup>
-import PrimaryButton from '~/components/PrimaryButton.vue';
 import ReviewCard from '~/components/reviews/review-card.vue';
 
-const source = ref([
-    { id: 2 },
-    { id: 3 }
-])
+const searchQuery = ref('')
+const activeTab = ref('برای شما')
+
+const tabs = ['برای شما', 'جدیدترین‌ها', 'پرطرفدار', 'اطراف من']
+
+const topics = ['فضای کار', 'قهوه تخصصی', 'دنج', 'قرار کاری', 'فضای باز', 'وای‌فای']
+
+function goSearch() {
+    navigateTo({ path: '/explore', query: searchQuery.value ? { q: searchQuery.value } : {} })
+}
 </script>
 <template>
     <div class="col-span-1 lg:col-span-6 flex flex-col py-6 bg-white">
@@ -22,32 +27,19 @@ const source = ref([
         <div class="sticky top-0 z-30 pt-2 pb-0 px-6 bg-surface-container-lowest/95 backdrop-blur-md border-b border-outline-variant/50 shadow-sm"
             id="sticky-header">
                 <!-- Search Bar -->
-                <div class="bg-surface-container-lowest border border-outline-variant rounded-full h-14 flex items-center shadow-sm relative focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all mx-4">
-                <input
-                    class="flex-1 bg-transparent border-none focus:ring-0 text-body-md font-body-md px-4 placeholder:text-outline h-full"
-                    placeholder="جستجو برای مکان، تجربه، یا افراد..." type="text">
-                <button
-                    class="bg-primary text-on-primary w-10 h-10 rounded-full flex items-center justify-center shrink-0 hover:bg-primary-container transition-colors ml-1">
-                    <span class="material-symbols-outlined text-xl fill-white" data-icon="search">
-                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px">
-                            <path
-                                d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z" />
-                        </svg>
-                    </span>
-                </button>
-            </div>
+                <SearchBar v-model="searchQuery" class="mx-4" @submit="goSearch" />
             <!-- Feed Filter Tabs -->
             <div class="flex mt-4 w-full">
                 <button
-                    class="flex-1 p-3 text-[14px] font-bold text-primary-container border-b-4 border-primary-container transition-colors hover:bg-surface-container-low/50 rounded-t-sm">برای
-                    شما</button>
-                <button
-                    class="flex-1 p-3 text-[14px] font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low/50 border-b-4 border-transparent transition-colors rounded-t-sm">جدیدترین‌ها</button>
-                <button
-                    class="flex-1 p-3 text-[14px] font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low/50 border-b-4 border-transparent transition-colors rounded-t-sm">پرطرفدار</button>
-                <button
-                    class="flex-1 p-3 text-[14px] font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low/50 border-b-4 border-transparent transition-colors rounded-t-sm">اطراف
-                    من</button>
+                    v-for="tab in tabs"
+                    :key="tab"
+                    type="button"
+                    class="flex-1 p-3 text-[14px] transition-colors hover:bg-surface-container-low/50 rounded-t-sm border-b-4"
+                    :class="activeTab === tab
+                        ? 'font-bold text-primary-container border-primary-container'
+                        : 'font-medium text-on-surface-variant hover:text-on-surface border-transparent'"
+                    @click="activeTab = tab"
+                >{{ tab }}</button>
             </div>
         </div>
 
@@ -112,6 +104,7 @@ const source = ref([
                 </h3>
                 <ul class="flex flex-col">
                     <li
+                        @click="navigateTo('/p/museum')"
                         class="py-3 border-b border-outline-variant last:border-0 last:pb-0 first:pt-0 flex gap-3 group cursor-pointer">
                         <div class="w-16 h-16 rounded-lg overflow-hidden shrink-0">
                             <img alt="موزه هنرهای معاصر"
@@ -132,6 +125,7 @@ const source = ref([
                         </div>
                     </li>
                     <li
+                        @click="navigateTo('/p/bookland')"
                         class="py-3 border-b border-outline-variant last:border-0 last:pb-0 flex gap-3 group cursor-pointer">
                         <div
                             class="w-16 h-16 rounded-lg overflow-hidden shrink-0 bg-surface-variant flex items-center justify-center">
@@ -153,6 +147,7 @@ const source = ref([
                         </div>
                     </li>
                     <li
+                        @click="navigateTo('/p/sport')"
                         class="py-3 border-b border-outline-variant last:border-0 last:pb-0 flex gap-3 group cursor-pointer">
                         <div
                             class="w-16 h-16 rounded-lg overflow-hidden shrink-0 bg-surface-variant flex items-center justify-center">
@@ -174,40 +169,23 @@ const source = ref([
                         </div>
                     </li>
                 </ul>
-                <button
-                    class="w-full mt-2 text-primary font-label-sm text-label-sm font-bold py-2 hover:bg-surface-container-low rounded-lg transition-colors border border-outline-variant">مشاهده
-                    برترین‌ها</button>
+                <RouterLink
+                    to="/explore"
+                    class="w-full mt-2 text-center text-primary font-label-sm text-label-sm font-bold py-2 hover:bg-surface-container-low rounded-lg transition-colors border border-outline-variant">مشاهده
+                    برترین‌ها</RouterLink>
             </div>
             <div class="flex flex-wrap gap-2">
                 <h3
                     class="w-full text-title-lg font-title-lg text-on-surface font-semibold text-[20px] mb-2 flex items-center gap-2">
                     موضوعات محبوب
                 </h3>
-                <span
-                    class="px-3 py-1.5 bg-surface-container-low rounded-full text-[13px] font-medium text-on-surface-variant hover:bg-primary hover:text-white cursor-pointer transition-colors">فضای
-                    کار</span>
-                <span
-                    class="px-3 py-1.5 bg-surface-container-low rounded-full text-[13px] font-medium text-on-surface-variant hover:bg-primary hover:text-white cursor-pointer transition-colors">قهوه
-                    تخصصی</span>
-                <span
-                    class="px-3 py-1.5 bg-surface-container-low rounded-full text-[13px] font-medium text-on-surface-variant hover:bg-primary hover:text-white cursor-pointer transition-colors">دنج</span>
-                <span
-                    class="px-3 py-1.5 bg-surface-container-low rounded-full text-[13px] font-medium text-on-surface-variant hover:bg-primary hover:text-white cursor-pointer transition-colors">قرار
-                    کاری</span>
-                <span
-                    class="px-3 py-1.5 bg-surface-container-low rounded-full text-[13px] font-medium text-on-surface-variant hover:bg-primary hover:text-white cursor-pointer transition-colors">فضای
-                    باز</span>
-                <span
-                    class="px-3 py-1.5 bg-surface-container-low rounded-full text-[13px] font-medium text-on-surface-variant hover:bg-primary hover:text-white cursor-pointer transition-colors">وای‌فای</span>
+                <RouterLink
+                    v-for="topic in topics"
+                    :key="topic"
+                    :to="{ path: '/explore', query: { topic } }"
+                    class="px-3 py-1.5 bg-surface-container-low rounded-full text-[13px] font-medium text-on-surface-variant hover:bg-primary hover:text-white transition-colors">{{ topic }}</RouterLink>
             </div>
-            <div
-                class="flex flex-wrap gap-x-4 gap-y-2 text-[14px] text-on-surface-variant mt-4 px-2 border-t py-2 border-surface-container-low">
-                <a class="hover:text-primary transition-colors" href="#">درباره دیدرس</a>
-                <a class="hover:text-primary transition-colors" href="#">قوانین و مقررات</a>
-                <a class="hover:text-primary transition-colors" href="#">حریم خصوصی</a>
-                <a class="hover:text-primary transition-colors" href="#">کسب‌وکارها</a>
-                <span class="w-full mt-2 text-outline">© ۱۴۰۵ پلتفرم دیدرس</span>
-            </div>
+            <FooterLinks />
     </div>
 </template>
 <style>

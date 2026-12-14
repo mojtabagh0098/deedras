@@ -1,3 +1,38 @@
+<script setup lang="ts">
+const { showToast } = useToast()
+
+const searchQuery = ref('')
+const activeCategory = ref('کافه')
+const activeSort = ref('ترندها')
+const showFilters = ref(false)
+const savedIds = ref<string[]>([])
+
+const categories = ['کافه', 'فست‌فود', 'رستوران سنتی', 'فضای باز', 'قهوه تخصصی']
+const sorts = ['ترندها', 'پربازدیدترین‌ها', 'بیشترین تجربه', 'نزدیک من']
+
+const filters = [
+  { key: 'open', label: 'الان باز است', checked: true },
+  { key: 'outdoor', label: 'فضای باز', checked: false },
+  { key: 'laptop', label: 'مناسب کار با لپ‌تاپ', checked: true },
+  { key: 'parking', label: 'پارکینگ دارد', checked: false }
+]
+
+function toggleSave(id: string) {
+  if (savedIds.value.includes(id)) {
+    savedIds.value = savedIds.value.filter(item => item !== id)
+    showToast('از ذخیره‌ها حذف شد')
+  } else {
+    savedIds.value.push(id)
+    showToast('در ذخیره‌ها نگه داشته شد')
+  }
+}
+
+function applyFilters() {
+  showFilters.value = false
+  showToast('فیلترها اعمال شد')
+}
+</script>
+
 <template>
     <div
         class="sticky top-0 z-50 bg-white backdrop-blur-md pt-4 shadow-sm border-b border-border-light">
@@ -6,15 +41,20 @@
             <!-- Search Input Container -->
             <div class="flex-grow h-12 bg-surface-container-lowest rounded-full border border-border-light flex items-center px-4 focus-within:ring-2 focus-within:ring-primary/20 transition-all shadow-sm">
                 <input
+                    v-model="searchQuery"
                     class="w-full bg-transparent border-none focus:ring-0 text-body-md font-body-md text-on-surface placeholder-on-surface-variant h-full px-2"
-                    dir="rtl" placeholder="جستجو برای مکان، تجربه..." type="text">
+                    dir="rtl" placeholder="جستجو برای مکان، تجربه..." type="text"
+                    @keyup.enter="showToast('نتایج جستجو به‌روزرسانی شد')">
                 <span class="material-symbols-outlined fill-on-surface-variant shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#1f1f1f"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
                 </span>
             </div>
             <!-- Filter Icon Button -->
             <button
-                class="w-12 h-12 rounded-full bg-surface-container-lowest border border-border-light flex items-center justify-center hover:bg-surface-container-low transition-colors shadow-sm shrink-0">
+                type="button"
+                aria-label="فیلترها"
+                class="w-12 h-12 rounded-full bg-surface-container-lowest border border-border-light flex items-center justify-center hover:bg-surface-container-low transition-colors shadow-sm shrink-0"
+                @click="showFilters = true">
                 <span class="material-symbols-outlined fill-on-surface">
                     <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M440-120v-240h80v80h320v80H520v80h-80Zm-320-80v-80h240v80H120Zm160-160v-80H120v-80h160v-80h80v240h-80Zm160-80v-80h400v80H440Zm160-160v-240h80v80h160v80H680v80h-80Zm-480-80v-80h400v80H120Z"/></svg>
                 </span>
@@ -24,39 +64,29 @@
         <div class="px-4 mt-4 overflow-x-auto no-scrollbar scrollbar-none">
             <div class="flex gap-2 w-max pb-1">
                 <button
-                    class="bg-primary text-on-primary px-4 py-2 rounded-full text-label-md font-label-md flex items-center gap-2 hover:bg-primary/90 transition-colors shadow-sm">
-                    کافه
-                </button>
-                <button
-                    class="bg-surface-container-lowest border border-border-light text-on-surface px-4 py-2 rounded-full text-label-md font-label-md flex items-center gap-2 hover:bg-surface-container-low transition-colors shadow-sm">
-                    فست‌فود
-                </button>
-                <button
-                    class="bg-surface-container-lowest border border-border-light text-on-surface px-4 py-2 rounded-full text-label-md font-label-md flex items-center gap-2 hover:bg-surface-container-low transition-colors shadow-sm">
-                    رستوران سنتی
-                </button>
-                <button
-                    class="bg-surface-container-lowest border border-border-light text-on-surface px-4 py-2 rounded-full text-label-md font-label-md flex items-center gap-2 hover:bg-surface-container-low transition-colors shadow-sm">
-                    فضای باز
-                </button>
-                <button
-                    class="bg-surface-container-lowest border border-border-light text-on-surface px-4 py-2 rounded-full text-label-md font-label-md flex items-center gap-2 hover:bg-surface-container-low transition-colors shadow-sm">
-                    قهوه تخصصی
-                </button>
+                    v-for="category in categories"
+                    :key="category"
+                    type="button"
+                    class="px-4 py-2 rounded-full text-label-md font-label-md flex items-center gap-2 transition-colors shadow-sm border"
+                    :class="activeCategory === category
+                        ? 'bg-primary text-on-primary border-primary hover:bg-primary/90'
+                        : 'bg-surface-container-lowest border-border-light text-on-surface hover:bg-surface-container-low'"
+                    @click="activeCategory = category"
+                >{{ category }}</button>
             </div>
         </div>
         <!-- Sort Tabs -->
         <div class="flex items-center justify-between gap-6 px-4 mt-4 border-b border-border-light/50 overflow-x-auto no-scrollbar">
             <button
-                class="text-primary font-bold text-label-md font-label-md pb-2 border-b-2 border-primary shrink-0">ترندها</button>
-            <button
-                class="text-on-surface-variant text-label-md font-label-md pb-2 hover:text-primary transition-colors shrink-0">پربازدیدترین‌ها</button>
-            <button
-                class="text-on-surface-variant text-label-md font-label-md pb-2 hover:text-primary transition-colors shrink-0">بیشترین
-                تجربه</button>
-            <button
-                class="text-on-surface-variant text-label-md font-label-md pb-2 hover:text-primary transition-colors shrink-0">نزدیک
-                من</button>
+                v-for="sort in sorts"
+                :key="sort"
+                type="button"
+                class="text-label-md font-label-md pb-2 shrink-0 border-b-2 transition-colors"
+                :class="activeSort === sort
+                    ? 'text-primary font-bold border-primary'
+                    : 'text-on-surface-variant hover:text-primary border-transparent'"
+                @click="activeSort = sort"
+            >{{ sort }}</button>
         </div>
     </div>
     <main class="py-4 space-y-6">
@@ -78,7 +108,7 @@
             <div class="p-4">
                 <div class="flex justify-between items-start mb-2">
                     <div>
-                        <h2 class="text-lg font-bold text-primary mb-1">کافه رستوران ونوس</h2>
+                        <RouterLink to="/p/venus" class="block text-lg font-bold text-primary mb-1 hover:underline">کافه رستوران ونوس</RouterLink>
                         <div class="flex items-center text-sm text-text-muted-light gap-3">
                             <div class="flex items-center gap-1">
                                 <span class="material-icons text-base fill-text-muted-light">
@@ -95,7 +125,11 @@
                         </div>
                     </div>
                     <button
-                        class="text-text-muted-light hover:text-primary transition-colors">
+                        type="button"
+                        :aria-label="savedIds.includes('venus') ? 'حذف از ذخیره‌ها' : 'ذخیره کسب‌وکار'"
+                        class="transition-colors"
+                        :class="savedIds.includes('venus') ? 'text-primary' : 'text-text-muted-light hover:text-primary'"
+                        @click="toggleSave('venus')">
                         <span class="material-icons">
                             <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg>
                         </span>
@@ -141,8 +175,8 @@
             <div class="p-4">
                 <div class="flex justify-between items-start mb-2">
                     <div>
-                        <h2 class="text-lg font-bold text-primary mb-1">کافه لمیز (شعبه چهارراه
-                            ولیعصر)</h2>
+                        <RouterLink to="/p/lamiz" class="block text-lg font-bold text-primary mb-1 hover:underline">کافه لمیز (شعبه چهارراه
+                            ولیعصر)</RouterLink>
                         <div class="flex items-center text-sm text-text-muted-light gap-3">
                             <div class="flex items-center gap-1">
                                 <span class="material-icons text-base fill-text-muted-light">
@@ -158,7 +192,12 @@
                             </div>
                         </div>
                     </div>
-                    <button class="text-text-muted-light hover:text-primary transition-colors">
+                    <button
+                        type="button"
+                        :aria-label="savedIds.includes('lamiz') ? 'حذف از ذخیره‌ها' : 'ذخیره کسب‌وکار'"
+                        class="transition-colors"
+                        :class="savedIds.includes('lamiz') ? 'text-primary' : 'text-text-muted-light hover:text-primary'"
+                        @click="toggleSave('lamiz')">
                         <span class="material-icons">
                             <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px"><path d="M0 0h24v24H0V0z" fill="none"></path><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"></path></svg>
                         </span>
@@ -187,6 +226,27 @@
             </div>
         </article>
     </main>
+    <Transition name="fade">
+        <div v-if="showFilters" class="fixed inset-0 z-[90] bg-black/50 flex items-end" @click.self="showFilters = false">
+            <div class="w-full bg-white rounded-t-3xl p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-on-surface">فیلترها</h3>
+                    <button type="button" aria-label="بستن" class="text-on-surface-variant" @click="showFilters = false">
+                        <AppIcon name="close" :size="22" />
+                    </button>
+                </div>
+                <label v-for="filter in filters" :key="filter.key" class="flex items-center justify-between cursor-pointer">
+                    <span class="text-sm text-on-surface">{{ filter.label }}</span>
+                    <input v-model="filter.checked" type="checkbox" class="w-5 h-5 accent-primary">
+                </label>
+                <button
+                    type="button"
+                    class="w-full h-12 bg-primary text-white rounded-xl font-bold hover:bg-primary-container transition-colors"
+                    @click="applyFilters"
+                >اعمال فیلتر</button>
+            </div>
+        </div>
+    </Transition>
 </template>
 <style lang="css">
 .scrollbar-none {

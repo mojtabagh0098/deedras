@@ -14,4 +14,5 @@ const user = {
         <NuxtPage />
     </main>
     <ReviewModal v-model="reviewModalShow" />
+    <AppToast />
 </template>

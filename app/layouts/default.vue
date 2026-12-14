@@ -7,5 +7,6 @@ const reviewModalShow = ref(false);
         <NuxtPage />
         <Footer @openReview="reviewModalShow = true" />
         <ReviewModal v-model="reviewModalShow" />
+        <AppToast />
     </div>
 </template>
