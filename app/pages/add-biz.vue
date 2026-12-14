@@ -27,7 +27,7 @@ function finish() {
 }
 </script>
 <template>
-    <main class="flex-1 flex justify-center py-10 px-4 lg:px-0">
+    <main class="col-span-1 lg:col-span-10 flex-1 flex justify-center py-10 px-4 lg:px-0">
         <div class="w-full max-w-[720px] flex flex-col gap-8">
             <!-- ProgressBar -->
             <div class="bg-white dark:bg-gray-900 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-800">

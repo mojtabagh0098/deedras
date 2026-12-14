@@ -30,7 +30,7 @@ function prevStep() {
 }
 </script>
 <template>
-    <main class="flex-grow flex items-center justify-center py-10 px-4">
+    <main class="col-span-1 lg:col-span-10 flex-grow flex items-center justify-center py-10 px-4">
         <div class="w-full max-w-2xl">
             <!-- Breadcrumbs / Back -->
             <div class="mb-6 flex items-center gap-2 text-sm text-text-sub">
