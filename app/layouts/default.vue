@@ -1,12 +1,11 @@
 <script setup>
 const reviewModalShow = ref(false);
-const route = useRoute();
 </script>
 <template>
     <div class="bg-surface text-on-surface">
-        <HeaderDesktop @openReview="reviewModalShow = true" v-if="!route.path.startsWith('/')" />
+        <HeaderDesktop @openReview="reviewModalShow = true" />
         <NuxtPage />
-        <Footer @openReview="reviewModalShow = true"  v-if="!route.path.startsWith('/')" />
+        <Footer @openReview="reviewModalShow = true" />
         <ReviewModal v-model="reviewModalShow" />
     </div>
 </template>
