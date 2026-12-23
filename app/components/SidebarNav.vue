@@ -45,7 +45,7 @@ function isActive(to: string) {
     <div class="w-full px-4 mb-stack-lg">
       <button
         type="button"
-        class="w-full flex items-center justify-center gap-2 bg-primary text-on-primary py-3 rounded-full hover:bg-primary-container transition-colors shadow-sm"
+        class="w-full flex md:flex-col lg:flex-row items-center justify-center gap-1 lg:gap-2 bg-primary text-on-primary py-3 rounded-2xl lg:rounded-full hover:bg-primary-container transition-colors shadow-sm"
         @click="emit('openReview')"
       >
         <AppIcon name="plus" :size="20" />
