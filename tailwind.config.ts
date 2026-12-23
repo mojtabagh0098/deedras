@@ -12,6 +12,7 @@ export default {
         sans: ['Vazirmatn', 'system-ui', 'sans-serif'],
       },
       colors: {
+        star: "#b7791f",
         primary: "#00236f",
         accent: "#FF6700",
         "background-light": "#f8f9fb",

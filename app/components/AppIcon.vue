@@ -7,6 +7,14 @@ const props = withDefaults(defineProps<{
 })
 
 const paths: Record<string, string> = {
+  thumb: 'M2 21h4V9H2v12ZM22 10a2 2 0 0 0-2-2h-6l1-5-1-1-7 7v12h11l4-9v-2Z',
+  route: 'M6 3a3 3 0 0 0-1 5.8V15a6 6 0 0 0 12 0V9h3l-4-5-4 5h3v6a4 4 0 0 1-8 0V8.8A3 3 0 0 0 6 3Z',
+  comment: 'M4 3h16v14H8l-4 4V3Z',
+  send: 'M3 21l19-9L3 3v7l12 2-12 2v7Z',
+  more: 'M5 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z',
+  flag: 'M5 3h9l1 2h5v11h-7l-1-2H7v7H5V3Z',
+  filter: 'M3 5h18v2H3V5Zm3 6h12v2H6v-2Zm4 6h4v2h-4v-2Z',
+  verified: 'M12 1l3 3h4v4l3 4-3 4v4h-4l-3 3-3-3H5v-4l-3-4 3-4V4h4l3-3Zm-1 15 6-6-1.5-1.5L11 13l-2.500-2.500L7 12l4 4Z',
   home: 'M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3Z',
   compass: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19Z',
   bell: 'M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2Zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2Z',
